@@ -17,8 +17,11 @@ def check_valid_folder(folder):
 def organize(folder):
     if not check_valid_folder(folder):
         return
+    script_path = Path(__file__).resolve()
     for file in folder.iterdir():
         if file.is_file():
+            if file.resolve() == script_path:
+                continue
             extension = get_extension(file)
             if not extension:
                 extension = "No extension"
@@ -35,7 +38,10 @@ def make_folder(parent_path, file_extension):
 
 def move_to_folder(file_path, folder_path):
     new_path = folder_path / file_path.name
-    # print(new_path)
+    i = 1
+    while new_path.exists():
+        new_path = new_path.with_name(f"{file_path.stem}_{i}{file_path.suffix}")
+        i += 1
     file_path.rename(new_path)
 
 def main():
